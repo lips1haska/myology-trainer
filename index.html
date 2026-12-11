@@ -6,6 +6,43 @@
   <meta name="theme-color" content="#f5f6ef">
   <meta name="description" content="Тренажёр по миологии для подготовки к коллоквиуму. Настраивайте тест и повторяйте ошибки.">
   <title>Миология · Тренажёр</title>
+  <script>
+    (() => {
+      const key = "myology-trainer-theme-v1";
+      const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      let preference;
+      try {
+        preference = localStorage.getItem(key);
+      } catch {
+        // The switch still works for this page when storage is unavailable.
+      }
+      let button;
+
+      function applyTheme() {
+        const dark = preference === "dark" || (preference !== "light" && systemTheme.matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        themeColor.content = dark ? "#111a15" : "#f5f6ef";
+        if (button) button.setAttribute("aria-pressed", String(dark));
+      }
+
+      applyTheme();
+      systemTheme.addEventListener("change", applyTheme);
+      document.addEventListener("DOMContentLoaded", () => {
+        button = document.getElementById("theme-toggle");
+        applyTheme();
+        button.addEventListener("click", () => {
+          preference = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          applyTheme();
+          try {
+            localStorage.setItem(key, preference);
+          } catch {
+            // Keep the new theme active for the current page.
+          }
+        });
+      });
+    })();
+  </script>
   <link rel="stylesheet" href="./style.css">
   <script src="./questions.js" defer></script>
   <script src="./app.js" defer></script>
@@ -17,7 +54,13 @@
         <span class="brand-mark" aria-hidden="true">М</span>
         <span>Миология<small>Тренажёр по анатомии</small></span>
       </a>
-      <button class="review-nav" type="button" data-review disabled>Ошибки <span id="nav-count">0</span></button>
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тёмная тема" aria-pressed="false" title="Тёмная тема">
+          <span class="theme-moon" aria-hidden="true">☾</span>
+          <span class="theme-sun" aria-hidden="true">☀</span>
+        </button>
+        <button class="review-nav" type="button" data-review disabled>Ошибки <span id="nav-count">0</span></button>
+      </div>
     </div>
   </header>
 
