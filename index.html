@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6ef">
+  <meta name="description" content="Тренажёр по миологии для подготовки к коллоквиуму. Настраивайте тест и повторяйте ошибки.">
+  <title>Миология · Тренажёр</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./questions.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#setup" aria-label="Миология, главная">
+        <span class="brand-mark" aria-hidden="true">М</span>
+        <span>Миология<small>Тренажёр по анатомии</small></span>
+      </a>
+      <button class="review-nav" type="button" data-review disabled>Ошибки <span id="nav-count">0</span></button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div id="setup">
+      <section class="hero" aria-labelledby="main-title">
+        <div class="hero-copy">
+          <p>Анатомия / Подготовка к коллоквиуму</p>
+          <h1 id="main-title">Миология</h1>
+          <div class="hero-description">Выбери темы и потренируйся отвечать на вопросы коллоквиума.</div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="orbit orbit-three"></div>
+          <div class="orbit orbit-four"></div>
+          <span>μ</span>
+        </div>
+      </section>
+
+      <div class="dashboard">
+        <form id="settings" class="card">
+          <header class="card-heading">
+            <h2>Настройка теста</h2>
+            <p>В тест попадут вопросы из выбранных разделов и диапазона.</p>
+          </header>
+          <fieldset>
+            <legend>Разделы</legend>
+            <div class="section-tools"><button id="toggle-sections" class="text-button" type="button">Снять выбор</button></div>
+            <div id="sections" class="sections"></div>
+          </fieldset>
+          <fieldset class="range-section">
+            <legend>Диапазон вопросов</legend>
+            <div class="range-inputs">
+              <label>От <input id="from" type="number" min="1" step="1" required></label>
+              <label>До <input id="to" type="number" min="1" step="1" required></label>
+              <button id="reset-range" class="text-button" type="button">Весь диапазон</button>
+            </div>
+            <p id="range-error" class="error" hidden></p>
+          </fieldset>
+          <fieldset class="options-section">
+            <legend>Параметры</legend>
+            <label class="setting"><span>Перемешать вопросы</span><input id="shuffle-questions" type="checkbox" role="switch"></label>
+            <label class="setting"><span>Перемешать варианты ответов</span><input id="shuffle-options" type="checkbox" role="switch"></label>
+            <label class="setting"><span>Показывать число правильных вариантов</span><input id="show-hint" type="checkbox" role="switch"></label>
+          </fieldset>
+          <div class="start-row">
+            <p id="available" aria-live="polite"></p>
+            <button id="start" type="submit" class="primary">Начать тест <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+
+        <aside class="card progress-card" aria-labelledby="stats-title">
+          <h2 id="stats-title">Мой прогресс</h2>
+          <div class="accuracy"><strong id="global-accuracy">—</strong><span>Точность</span><div class="meter" aria-hidden="true"><div id="global-meter"></div></div></div>
+          <dl class="stats">
+            <div><dt>Проверено ответов</dt><dd id="total-attempts">0</dd></div>
+            <div><dt>Верных ответов</dt><dd id="right-attempts">0</dd></div>
+            <div><dt>Вопросов на повтор</dt><dd id="mistakes-total">0</dd></div>
+          </dl>
+          <button type="button" class="secondary wide" data-review disabled>Отработать ошибки <span aria-hidden="true">→</span></button>
+          <p class="storage-note">Прогресс сохраняется в этом браузере.</p>
+        </aside>
+      </div>
+    </div>
+
+    <section id="quiz" class="study" hidden aria-labelledby="question">
+      <div class="study-top">
+        <button id="end-quiz" type="button" class="text-button"><span aria-hidden="true">←</span> Завершить тест</button>
+        <span id="mode" class="mode"></span>
+      </div>
+      <div class="quiz-progress">
+        <span id="position"></span><span id="quiz-accuracy"></span>
+        <div class="meter" aria-hidden="true"><div id="quiz-meter"></div></div>
+      </div>
+      <form id="question-form" class="card question-card">
+        <p id="question-meta" class="question-meta"></p>
+        <h1 id="question" tabindex="-1"></h1>
+        <p id="hint" class="hint" hidden></p>
+        <div id="answers" class="answers" role="group" aria-labelledby="question"></div>
+        <div id="feedback" class="feedback" role="status" hidden></div>
+        <div class="quiz-actions">
+          <button id="check" type="submit" class="primary" disabled>Проверить ответ</button>
+          <button id="next" type="button" class="primary" hidden></button>
+        </div>
+      </form>
+    </section>
+
+    <section id="results" class="study card results-card" hidden aria-labelledby="results-title">
+      <p class="question-meta">Результаты попытки</p>
+      <h1 id="results-title" tabindex="-1">Тест завершён</h1>
+      <strong id="session-accuracy" class="result-score"></strong>
+      <p id="session-detail"></p>
+      <div class="result-actions">
+        <button id="review-session" class="primary" type="button">Повторить ошибки</button>
+        <button id="return-setup" class="secondary" type="button">К настройкам</button>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Миология · Коллоквиум</span><span id="bank-size"></span></footer>
+</body>
+</html>
