@@ -91,6 +91,10 @@ h1, h2, p { margin: 0; }
 h2 { font-size: 1.32rem; letter-spacing: -.025em; }
 .card-heading { margin-bottom: 22px; }
 .card-heading p, .storage-note { color: var(--muted); font-size: .88rem; line-height: 1.5; margin-top: 6px; }
+.exam-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 22px; margin-bottom: 20px; }
+.exam-card .card-heading { margin: 0; }
+.exam-topics { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.exam-topics li { padding: 4px 8px; border-radius: 7px; background: var(--mint); color: var(--green-dark); font-size: .77rem; }
 fieldset { position: relative; min-width: 0; margin: 0; padding: 0; border: 0; }
 legend { padding: 0; font-size: .95rem; font-weight: 700; margin-bottom: 12px; }
 .section-tools { position: absolute; inset: -35px 0 auto auto; }
@@ -135,6 +139,8 @@ input[type="number"] { width: 70px; padding: 7px 8px; border: 1px solid var(--co
 .study-top, .quiz-progress { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .mode { padding: 4px 10px; border-radius: 20px; color: var(--green-dark); background: var(--mint); font-weight: 650; font-size: .76rem; }
 .quiz-progress { color: var(--muted); font-size: .85rem; flex-wrap: wrap; margin: 15px 0; }
+#quiz-timer { padding: 2px 8px; border-radius: 6px; background: var(--mint); color: var(--green-dark); font-weight: 700; font-variant-numeric: tabular-nums; }
+#quiz-timer.timer-low { background: var(--answer-wrong-surface); color: var(--wrong); }
 .question-card { padding: clamp(18px, 4vw, 32px); }
 .question-meta { color: var(--green); font-weight: 700; font-size: .83rem; line-height: 1.4; margin-bottom: 10px; }
 .study h1 { font-size: clamp(1.3rem, 3.6vw, 2rem); line-height: 1.24; letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -175,6 +181,8 @@ input[type="number"] { width: 70px; padding: 7px 8px; border: 1px solid var(--co
   .hero-copy p { font-size: .75rem; }
   .hero-description { max-width: 245px; font-size: .87rem; }
   .card { padding: 17px; }
+  .exam-card { grid-template-columns: minmax(0, 1fr); }
+  .exam-card button { order: 1; }
   .topic { padding: 8px; gap: 6px; }
   .start-row { align-items: stretch; flex-direction: column; }
   .study { margin-top: 20px; }

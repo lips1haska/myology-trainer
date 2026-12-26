@@ -43,9 +43,9 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="./style.css?v=dark-mode">
-  <script src="./questions.js" defer></script>
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./style.css?v=practice-exam">
+  <script src="./questions.js?v=2bb112f" defer></script>
+  <script src="./app.js?v=practice-exam" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -79,6 +79,21 @@
           <div class="orbit orbit-four"></div>
           <span>μ</span>
         </div>
+      </section>
+
+      <section class="card exam-card" aria-labelledby="exam-title">
+        <div class="card-heading">
+          <h2 id="exam-title">Пробный вариант</h2>
+          <p>20 вопросов за 20 минут. При каждой попытке выбираются по 4 случайных вопроса из каждой темы.</p>
+        </div>
+        <button id="start-exam" type="button" class="primary">Начать пробный вариант <span aria-hidden="true">→</span></button>
+        <ul class="exam-topics" aria-label="Темы пробного варианта">
+          <li>Нижняя конечность</li>
+          <li>Верхняя конечность</li>
+          <li>Голова и шея</li>
+          <li>Спина, грудь и диафрагма</li>
+          <li>Живот и паховый канал</li>
+        </ul>
       </section>
 
       <div class="dashboard">
@@ -133,7 +148,9 @@
         <span id="mode" class="mode"></span>
       </div>
       <div class="quiz-progress">
-        <span id="position"></span><span id="quiz-accuracy"></span>
+        <span id="position"></span>
+        <span id="quiz-timer" role="timer" aria-label="Осталось времени" hidden></span>
+        <span id="quiz-accuracy"></span>
         <div class="meter" aria-hidden="true"><div id="quiz-meter"></div></div>
       </div>
       <form id="question-form" class="card question-card">
@@ -155,6 +172,7 @@
       <strong id="session-accuracy" class="result-score"></strong>
       <p id="session-detail"></p>
       <div class="result-actions">
+        <button id="retry-exam" class="secondary" type="button" hidden>Новый пробный вариант</button>
         <button id="review-session" class="primary" type="button">Повторить ошибки</button>
         <button id="return-setup" class="secondary" type="button">К настройкам</button>
       </div>

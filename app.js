@@ -1,15 +1,18 @@
 "use strict";
 
 const sections = [
-  { title: "Спина", ranges: [[1, 13]] },
-  { title: "Грудь и диафрагма", ranges: [[14, 33]] },
-  { title: "Живот", ranges: [[34, 60]] },
-  { title: "Голова", ranges: [[61, 71], [100, 100]] },
-  { title: "Шея", ranges: [[72, 99], [101, 101]] },
-  { title: "Верхняя конечность", ranges: [[102, 153]] },
-  { title: "Нижняя конечность", ranges: [[154, 188]] },
+  { title: "Спина", examTopic: "torso", ranges: [[1, 13]] },
+  { title: "Грудь и диафрагма", examTopic: "torso", ranges: [[14, 33]] },
+  { title: "Живот", examTopic: "abdomen", ranges: [[34, 60]] },
+  { title: "Голова", examTopic: "head-neck", ranges: [[61, 71], [100, 100]] },
+  { title: "Шея", examTopic: "head-neck", ranges: [[72, 99], [101, 101]] },
+  { title: "Верхняя конечность", examTopic: "upper-limb", ranges: [[102, 153]] },
+  { title: "Нижняя конечность", examTopic: "lower-limb", ranges: [[154, 188]] },
 ];
 
+const examTopics = ["lower-limb", "upper-limb", "head-neck", "torso", "abdomen"];
+const questionsPerTopic = 4;
+const examTimeMs = 20 * 60 * 1000;
 const byId = (id) => document.getElementById(id);
 const sectionContains = (section, id) => section.ranges.some(([first, last]) => id >= first && id <= last);
 const questionSection = new Map(QUESTIONS.map((question) => [
@@ -24,6 +27,7 @@ const percent = (right, total) => total ? Math.round(right / total * 100) : null
 const formatPercent = (value) => value === null ? "—" : `${value}%`;
 const reviewButtons = document.querySelectorAll("[data-review]");
 let session;
+let countdown;
 let wrongInSession = [];
 
 function readStorage(key) {
@@ -130,13 +134,23 @@ function shuffled(items) {
   return result;
 }
 
+function startExam() {
+  const questions = examTopics.flatMap((topic) => {
+    const pool = QUESTIONS.filter(({ id }) => sections[questionSection.get(id)]?.examTopic === topic);
+    return shuffled(pool).slice(0, questionsPerTopic);
+  });
+  start(questions, "Пробный вариант", examTimeMs);
+}
+
 function show(view) {
+  if (view !== "quiz") clearInterval(countdown);
   for (const id of ["setup", "quiz", "results"]) byId(id).hidden = id !== view;
   window.scrollTo(0, 0);
 }
 
-function start(questions, mode) {
+function start(questions, mode, timeLimitMs = 0) {
   if (!questions.length) return;
+  clearInterval(countdown);
   const settings = preferences();
   const ordered = settings["shuffle-questions"] ? shuffled(questions) : questions;
   session = {
@@ -144,11 +158,33 @@ function start(questions, mode) {
       const options = question.options.map((text, index) => ({ text, index }));
       return { question, options: settings["shuffle-options"] ? shuffled(options) : options };
     }),
-    mode, hint: settings["show-hint"], index: 0, answers: [],
+    hint: settings["show-hint"], index: 0, answers: [],
+    deadline: timeLimitMs ? Date.now() + timeLimitMs : null,
   };
   byId("mode").textContent = mode;
+  byId("quiz-timer").hidden = !session.deadline;
+  if (session.deadline) {
+    updateTimer();
+    countdown = setInterval(updateTimer, 250);
+  }
   show("quiz");
   renderQuestion();
+}
+
+function timeExpired() {
+  if (session.deadline === null || Date.now() < session.deadline) return false;
+  showResults(true);
+  return true;
+}
+
+function updateTimer() {
+  if (timeExpired()) return;
+  const seconds = Math.ceil((session.deadline - Date.now()) / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const remaining = String(seconds % 60).padStart(2, "0");
+  const timer = byId("quiz-timer");
+  timer.textContent = `${minutes}:${remaining}`;
+  timer.classList.toggle("timer-low", seconds <= 60);
 }
 
 function renderQuizProgress() {
@@ -191,7 +227,7 @@ function renderQuestion() {
 
 function checkAnswer(event) {
   event.preventDefault();
-  if (session.answers.length !== session.index) return;
+  if (timeExpired() || session.answers.length !== session.index) return;
   const choices = [...byId("answers").querySelectorAll("input")];
   const selected = choices.filter((input) => input.checked).map((input) => Number(input.value));
   if (!selected.length) return;
@@ -230,17 +266,24 @@ function checkAnswer(event) {
   next.focus({ preventScroll: true });
 }
 
-function showResults() {
+function showResults(expired = false) {
   const answered = session.answers.length;
   wrongInSession = session.answers.filter((answer) => !answer.correct).map((answer) => answer.id);
   const right = answered - wrongInSession.length;
   const total = session.entries.length;
-  byId("session-accuracy").textContent = formatPercent(percent(right, answered));
-  byId("session-detail").textContent = answered
-    ? `Верно: ${right} из ${answered}. Ошибок: ${wrongInSession.length}.` +
-      (answered < total ? ` Проверено ${answered} из ${total} вопросов теста.` : "")
-    : "В этой попытке ещё не было проверенных ответов.";
+  const isExam = session.deadline !== null;
+  byId("results-title").textContent = expired ? "Время вышло" : "Тест завершён";
+  byId("session-accuracy").textContent = formatPercent(percent(right, isExam ? total : answered));
+  if (isExam) {
+    byId("session-detail").textContent = `Верно: ${right} из ${total}. Ошибок: ${wrongInSession.length}. Без ответа: ${total - answered}.`;
+  } else {
+    byId("session-detail").textContent = answered
+      ? `Верно: ${right} из ${answered}. Ошибок: ${wrongInSession.length}.` +
+        (answered < total ? ` Проверено ${answered} из ${total} вопросов теста.` : "")
+      : "В этой попытке ещё не было проверенных ответов.";
+  }
   byId("review-session").hidden = wrongInSession.length === 0;
+  byId("retry-exam").hidden = !isExam;
   show("results");
   byId("results-title").focus();
 }
@@ -256,6 +299,8 @@ byId("settings").addEventListener("submit", (event) => {
   event.preventDefault();
   start(selectedQuestions(preferences()), "Тренировка");
 });
+byId("start-exam").addEventListener("click", startExam);
+byId("retry-exam").addEventListener("click", startExam);
 byId("toggle-sections").addEventListener("click", () => {
   const select = !sectionInputs.every((input) => input.checked);
   for (const input of sectionInputs) input.checked = select;
@@ -271,11 +316,14 @@ byId("answers").addEventListener("change", () => {
 });
 byId("question-form").addEventListener("submit", checkAnswer);
 byId("next").addEventListener("click", () => {
+  if (timeExpired()) return;
   session.index++;
   if (session.index === session.entries.length) showResults();
   else renderQuestion();
 });
-byId("end-quiz").addEventListener("click", showResults);
+byId("end-quiz").addEventListener("click", () => {
+  if (!timeExpired()) showResults();
+});
 byId("return-setup").addEventListener("click", returnToSetup);
 document.querySelector(".brand").addEventListener("click", (event) => {
   event.preventDefault();
